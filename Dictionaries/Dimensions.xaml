@@ -1,0 +1,16 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Thickness x:Key="mgPageContent">20</Thickness>
+  <Thickness x:Key="mgGroupBoxContent">10</Thickness>
+  <Thickness x:Key="mgTopNaaarrow">0 2 0 0</Thickness>
+  <Thickness x:Key="mgTopNaarrow">0 5 0 0</Thickness>
+  <Thickness x:Key="mgTopNarrow">0 10 0 0</Thickness>
+  <Thickness x:Key="mgTopNormal">0 20 0 0</Thickness>
+  <Thickness x:Key="mgTopWide">0 30 0 0</Thickness>
+  <Thickness x:Key="mgTopXWide">0 40 0 0</Thickness>
+  <Thickness x:Key="mgTopXXWide">0 50 0 0</Thickness>
+  <GridLength x:Key="ContentSep_RowHeight">20</GridLength>
+  <GridLength x:Key="ContentSep_RowWidthNaaarrow">5</GridLength>
+  <GridLength x:Key="ContentSep_RowWidthNaarrow">10</GridLength>
+  <GridLength x:Key="ContentSep_RowWidthNarrow">20</GridLength>
+  <GridLength x:Key="ContentSep_RowWidthNormal">30</GridLength>
+</ResourceDictionary>
