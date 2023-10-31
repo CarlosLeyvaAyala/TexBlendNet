@@ -1,6 +1,7 @@
 ﻿<Window x:Class="TexBlendNet.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctx="clr-namespace:Backend;assembly=Backend"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:local="clr-namespace:TexBlendNet"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -9,9 +10,14 @@
         Title="Texture Blender .NET"
         Width="800"
         Height="600"
+        Loaded="OnLoaded"
         ResizeMode="CanMinimize"
         WindowStartupLocation="CenterScreen"
         mc:Ignorable="d">
+  <Window.DataContext>
+    <ctx:PageCtx x:Name="ctx" />
+  </Window.DataContext>
+
   <Window.Resources>
     <uw:StringToImgConverter x:Key="StringToImgConverter" />
   </Window.Resources>
@@ -35,7 +41,7 @@
 
       <!--  IMAGES  -->
       <StackPanel x:Name="dummyPnl">
-        <Canvas>
+        <Canvas x:Name="cnvBlended">
           <Canvas.Resources>
             <Style TargetType="Image">
               <Setter Property="MaxWidth" Value="{Binding ElementName=dummyPnl, Path=ActualWidth}" />
@@ -44,12 +50,12 @@
             </Style>
           </Canvas.Resources>
 
-          <Image Panel.ZIndex="0" Source="F:\Skyrim SE\MO2\mods\Diamond Tweaks Source\pieces\femalebody_1t.png" />
-          <Image Panel.ZIndex="1" Source="F:\Skyrim SE\MO2\mods\Diamond Tweaks Source\pieces\hairy.png" />
-          <Image Panel.ZIndex="21" Source="F:\Skyrim SE\MO2\mods\Diamond Tweaks Source\pieces\flatt.png" />
-          <Image Panel.ZIndex="22"
+          <!--<Image Panel.ZIndex="0" Source="F:\Skyrim SE\MO2\mods\Diamond Tweaks Source\pieces\femalebody_1t.png" />-->
+          <!--<Image Panel.ZIndex="1" Source="F:\Skyrim SE\MO2\mods\Diamond Tweaks Source\pieces\hairy.png" />-->
+          <!--<Image Panel.ZIndex="21" Source="F:\Skyrim SE\MO2\mods\Diamond Tweaks Source\pieces\flatt.png" />-->
+          <!--<Image Panel.ZIndex="22"
                  Opacity="0.3"
-                 Source="F:\Skyrim SE\MO2\mods\Diamond Tweaks Source\pieces\ghost.png" />
+                 Source="F:\Skyrim SE\MO2\mods\Diamond Tweaks Source\pieces\ghost.png" />-->
         </Canvas>
       </StackPanel>
 
@@ -65,7 +71,31 @@
           <Style BasedOn="{StaticResource MaterialDesignCardGroupBox}" TargetType="GroupBox" />
         </Grid.Resources>
 
-        <GroupBox Header="Library" />
+        <GroupBox Header="Library">
+          <TreeView x:Name="trvLibrary" MouseDoubleClick="OnLibraryDoubleClick">
+            <TreeView.ItemTemplate>
+              <HierarchicalDataTemplate DataType="{x:Type ctx:LibraryItem}" ItemsSource="{Binding Items}">
+                <StackPanel Orientation="Horizontal">
+                  <md:PackIcon Margin="0,0,5,0">
+                    <md:PackIcon.Style>
+                      <Style TargetType="md:PackIcon">
+                        <Setter Property="Kind" Value="FolderOutline" />
+                        <Setter Property="Foreground" Value="Gold" />
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding IsFile}" Value="True">
+                            <Setter Property="Kind" Value="Image" />
+                            <Setter Property="Foreground" Value="{StaticResource SecondaryHueMidBrush}" />
+                          </DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </md:PackIcon.Style>
+                  </md:PackIcon>
+                  <TextBlock Text="{Binding Header}" />
+                </StackPanel>
+              </HierarchicalDataTemplate>
+            </TreeView.ItemTemplate>
+          </TreeView>
+        </GroupBox>
 
         <GridSplitter Grid.Row="1" HorizontalAlignment="Stretch" />
 
