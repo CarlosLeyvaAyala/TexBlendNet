@@ -34,6 +34,7 @@ open ImageMagick
 open System.IO
 open DMLib
 open DMLib.String
+open DMLib.IO.Path
 
 #time "on"
 
@@ -110,3 +111,5 @@ root.Items[0].Items[0]
 root.Items[0].Items[0].Items[0]
 root.Items[0].Items[0].Items[0].Items[0]
 root.Items[0].Items[0].Items[0].Items[0].Items[0]
+
+fst files[0] |> changeExt "txt"

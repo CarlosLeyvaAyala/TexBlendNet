@@ -96,6 +96,17 @@
             <TreeView.ItemTemplate>
               <HierarchicalDataTemplate DataType="{x:Type ctx:LibraryItem}" ItemsSource="{Binding Items}">
                 <StackPanel Orientation="Horizontal">
+                  <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding HasTooltip}" Value="True">
+                          <Setter Property="ToolTip" Value="{Binding Tooltip}" />
+                          <Setter Property="Cursor" Value="Help" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </StackPanel.Style>
+
                   <md:PackIcon Margin="0,0,5,0">
                     <md:PackIcon.Style>
                       <Style TargetType="md:PackIcon">
@@ -110,6 +121,12 @@
                       </Style>
                     </md:PackIcon.Style>
                   </md:PackIcon>
+
+                  <md:PackIcon Margin="0,0,5,0"
+                               Foreground="{StaticResource SecondaryHueLightBrush}"
+                               Kind="Warning"
+                               Visibility="{Binding HasWarning, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
                   <TextBlock Text="{Binding Header}" />
                 </StackPanel>
               </HierarchicalDataTemplate>

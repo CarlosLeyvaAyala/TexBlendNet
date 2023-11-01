@@ -4,7 +4,7 @@ open System.IO
 open DMLib
 open DMLib.String
 open DMLib.Collections
-open DMLib.IO.Path
+open DMLib.IO
 open System.Windows.Controls
 open Backend.Layers
 
@@ -32,6 +32,9 @@ type PageCtx() =
             @"F:\Skyrim SE\MO2\mods\Diamond Tweaks Source\pieces\TexBlendNet\Library\Body and Feet\Color\"
 
         Directory.GetFiles(basePath, "*.*", SearchOption.AllDirectories)
+        |> Array.Parallel.filter (function
+            | IsInExtensionList [ "png" ] _ -> true
+            | _ -> false)
         |> Array.Parallel.map (Tuple.dupMapSnd (replace basePath ""))
         |> Array.iter (fun v -> root.Add v)
 

@@ -3,6 +3,9 @@
 open DMLib
 open DMLib.String
 open DMLib.Collections
+open DMLib.IO.Path
+open DMLib.IO.File
+open DMLib.Combinators
 
 type FileOrDirName = string
 
@@ -36,3 +39,13 @@ type LibraryItem(header, fullPath) =
         | [] -> ()
 
     override t.ToString() = t.FullPath
+
+    member private _.tooltipRaw =
+        fullPath
+        |> changeExt "txt"
+        |> readAllText
+        |> Option.defaultValue ""
+
+    member t.Tooltip = t.tooltipRaw |> regexReplace @"^([A-Z])+: " ""
+    member t.HasTooltip = Not isNullOrWhiteSpace t.Tooltip
+    member t.HasWarning = t.tooltipRaw |> startsWith "WARNING: "
