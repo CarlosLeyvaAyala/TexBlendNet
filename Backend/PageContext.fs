@@ -39,7 +39,6 @@ type PageCtx() =
         |> Array.Parallel.map (Tuple.dupMapSnd (replace basePath ""))
         |> Array.iter (fun v -> root.Add v)
 
-    member val Canvas: Canvas = null with get, set
     member _.Root = root
 
     member _.LayersDisplay =

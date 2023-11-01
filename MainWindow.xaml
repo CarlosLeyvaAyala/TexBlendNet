@@ -16,7 +16,7 @@
         WindowStartupLocation="CenterScreen"
         mc:Ignorable="d">
   <Window.DataContext>
-    <ctx:PageCtx x:Name="ctx" Canvas="{x:Reference cnvBlended}" />
+    <ctx:PageCtx x:Name="ctx" />
   </Window.DataContext>
 
   <Window.Resources>
@@ -45,6 +45,35 @@
       </Menu>
     </md:ColorZone>
 
+    <!--  STATUS  -->
+    <StatusBar DockPanel.Dock="Bottom">
+      <StatusBar.ItemsPanel>
+        <ItemsPanelTemplate>
+          <Grid />
+        </ItemsPanelTemplate>
+      </StatusBar.ItemsPanel>
+
+      <StatusBarItem Grid.Column="0">
+        <ProgressBar x:Name="progressBar"
+                     Width="300"
+                     Height="16"
+                     HorizontalAlignment="Stretch"
+                     HorizontalContentAlignment="Stretch"
+                     Style="{StaticResource MaterialDesignLinearProgressBar}"
+                     Value="50" />
+      </StatusBarItem>
+
+      <StatusBarItem>
+        <TextBlock Width="300"
+                   VerticalAlignment="Center"
+                   FontSize="12"
+                   Foreground="White"
+                   Text="Exporting..."
+                   TextAlignment="Center" />
+      </StatusBarItem>
+    </StatusBar>
+
+    <!--  CONTENTS  -->
     <Grid x:Name="pnlMain" Margin="{StaticResource mgPageContent}">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="7*" MinWidth="100" />
@@ -71,9 +100,9 @@
                      Source="{Binding FileName, Converter={StaticResource StringToImgConverter}, IsAsync=True}" />
             </DataTemplate>
           </ItemsControl.ItemTemplate>
-          <!--<Image Panel.ZIndex="0" Source="F:\Skyrim SE\MO2\mods\Diamond Tweaks Source\pieces\femalebody_1t.png" />-->
         </ItemsControl>
-        <Canvas x:Name="cnvBlended">
+
+        <!--<Canvas x:Name="cnvBlended">
           <Canvas.Resources>
             <Style TargetType="Image">
               <Setter Property="MaxWidth" Value="{Binding ElementName=dummyPnl, Path=ActualWidth}" />
@@ -82,12 +111,13 @@
             </Style>
           </Canvas.Resources>
 
-          <!--<Image Panel.ZIndex="1" Source="F:\Skyrim SE\MO2\mods\Diamond Tweaks Source\pieces\hairy.png" />-->
-          <!--<Image Panel.ZIndex="21" Source="F:\Skyrim SE\MO2\mods\Diamond Tweaks Source\pieces\flatt.png" />-->
-          <!--<Image Panel.ZIndex="22"
+          <Image Panel.ZIndex="0" Source="F:\Skyrim SE\MO2\mods\Diamond Tweaks Source\pieces\femalebody_1t.png" />
+          <Image Panel.ZIndex="1" Source="F:\Skyrim SE\MO2\mods\Diamond Tweaks Source\pieces\hairy.png" />
+          <Image Panel.ZIndex="21" Source="F:\Skyrim SE\MO2\mods\Diamond Tweaks Source\pieces\flatt.png" />
+          <Image Panel.ZIndex="22"
                  Opacity="0.3"
-                 Source="F:\Skyrim SE\MO2\mods\Diamond Tweaks Source\pieces\ghost.png" />-->
-        </Canvas>
+                 Source="F:\Skyrim SE\MO2\mods\Diamond Tweaks Source\pieces\ghost.png" />
+        </Canvas>-->
       </StackPanel>
 
       <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" />
