@@ -9,13 +9,13 @@
         xmlns:uw="http://cla.me/wpf/xaml/controls"
         Title="Texture Blender .NET"
         Width="800"
-        Height="600"
+        Height="670"
         Loaded="OnLoaded"
         ResizeMode="CanMinimize"
         WindowStartupLocation="CenterScreen"
         mc:Ignorable="d">
   <Window.DataContext>
-    <ctx:PageCtx x:Name="ctx" />
+    <ctx:PageCtx x:Name="ctx" Canvas="{x:Reference cnvBlended}" />
   </Window.DataContext>
 
   <Window.Resources>
@@ -41,6 +41,25 @@
 
       <!--  IMAGES  -->
       <StackPanel x:Name="dummyPnl">
+        <ItemsControl ItemsSource="{Binding CanvasLayers}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <Canvas />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Image xmlns:ct="clr-namespace:Backend.Layers;assembly=Backend"
+                     MaxWidth="{Binding ElementName=dummyPnl, Path=ActualWidth}"
+                     MaxHeight="{Binding ElementName=dummyPnl, Path=ActualHeight}"
+                     Panel.ZIndex="{Binding ZIndex}"
+                     d:DataContext="{d:DesignInstance ct:CanvasLayer}"
+                     Opacity="{Binding Opacity}"
+                     Source="{Binding FileName, Converter={StaticResource StringToImgConverter}, IsAsync=True}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+          <!--<Image Panel.ZIndex="0" Source="F:\Skyrim SE\MO2\mods\Diamond Tweaks Source\pieces\femalebody_1t.png" />-->
+        </ItemsControl>
         <Canvas x:Name="cnvBlended">
           <Canvas.Resources>
             <Style TargetType="Image">
@@ -50,7 +69,6 @@
             </Style>
           </Canvas.Resources>
 
-          <!--<Image Panel.ZIndex="0" Source="F:\Skyrim SE\MO2\mods\Diamond Tweaks Source\pieces\femalebody_1t.png" />-->
           <!--<Image Panel.ZIndex="1" Source="F:\Skyrim SE\MO2\mods\Diamond Tweaks Source\pieces\hairy.png" />-->
           <!--<Image Panel.ZIndex="21" Source="F:\Skyrim SE\MO2\mods\Diamond Tweaks Source\pieces\flatt.png" />-->
           <!--<Image Panel.ZIndex="22"
@@ -72,7 +90,9 @@
         </Grid.Resources>
 
         <GroupBox Header="Library">
-          <TreeView x:Name="trvLibrary" MouseDoubleClick="OnLibraryDoubleClick">
+          <TreeView x:Name="trvLibrary"
+                    KeyDown="OnLibraryKeyDown"
+                    MouseDoubleClick="OnLibraryDoubleClick">
             <TreeView.ItemTemplate>
               <HierarchicalDataTemplate DataType="{x:Type ctx:LibraryItem}" ItemsSource="{Binding Items}">
                 <StackPanel Orientation="Horizontal">
@@ -94,6 +114,11 @@
                 </StackPanel>
               </HierarchicalDataTemplate>
             </TreeView.ItemTemplate>
+            <TreeView.ItemContainerStyle>
+              <Style BasedOn="{StaticResource MaterialDesignTreeViewItem}" TargetType="TreeViewItem">
+                <Setter Property="TreeViewItem.IsExpanded" Value="True" />
+              </Style>
+            </TreeView.ItemContainerStyle>
           </TreeView>
         </GroupBox>
 
@@ -108,11 +133,26 @@
               </Grid.ColumnDefinitions>
               <TextBlock Text="Opacity:   " />
               <Slider Grid.Column="2"
+                      LargeChange="5"
                       Maximum="100"
-                      Style="{StaticResource MaterialDesignDiscreteHorizontalSlider}" />
+                      Value="{Binding SelectedLayer.Alpha, Mode=TwoWay, FallbackValue=100}">
+                <Slider.Style>
+                  <Style BasedOn="{StaticResource MaterialDesignDiscreteHorizontalSlider}" TargetType="Slider">
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding ElementName=lstLayers, Path=SelectedIndex}" Value="-1">
+                        <Setter Property="IsEnabled" Value="False" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </Slider.Style>
+              </Slider>
             </Grid>
 
-            <ListBox />
+            <ListBox x:Name="lstLayers"
+                     Margin="{StaticResource mgTopNarrow}"
+                     d:ItemsSource="{d:SampleData ItemCount=10}"
+                     ItemsSource="{Binding LayersDisplay}"
+                     SelectionChanged="OnLayerSelected" />
           </DockPanel>
         </GroupBox>
       </Grid>

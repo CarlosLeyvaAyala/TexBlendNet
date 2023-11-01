@@ -1,5 +1,4 @@
-﻿using System.Diagnostics;
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Input;
 
 namespace TexBlendNet;
@@ -11,7 +10,10 @@ public partial class MainWindow : Window {
     trvLibrary.Items.Add(ctx.Root);
   }
 
-  private void OnLibraryDoubleClick(object sender, MouseButtonEventArgs e) {
-    Debug.WriteLine(trvLibrary.SelectedItem.ToString());
+  void AddSelectedLayer() => ctx.AddLayer(trvLibrary.SelectedItem.ToString());
+  private void OnLibraryDoubleClick(object sender, MouseButtonEventArgs e) => AddSelectedLayer();
+  private void OnLibraryKeyDown(object sender, KeyEventArgs e) {
+    if (e.Key == Key.Enter) AddSelectedLayer();
   }
+  private void OnLayerSelected(object sender, System.Windows.Controls.SelectionChangedEventArgs e) => ctx.SelectLayerIndex = lstLayers.SelectedIndex;
 }
