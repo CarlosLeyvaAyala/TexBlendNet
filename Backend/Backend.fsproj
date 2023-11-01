@@ -3,13 +3,20 @@
   <PropertyGroup>
     <TargetFramework>net7.0-windows</TargetFramework>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PlatformTarget>AnyCPU</PlatformTarget>
   </PropertyGroup>
 
   <ItemGroup>
     <Compile Include="LibraryItem.fs" />
     <Compile Include="LayerGuiObjs.fs" />
+    <Compile Include="Blend.fs" />
     <Compile Include="PageContext.fs" />
+    <Compile Include="Commands.fs" />
     <None Include="scratchpad.fsx" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="13.4.0" />
   </ItemGroup>
 
   <ItemGroup>

@@ -3,7 +3,7 @@
 open DMLib_WPF
 open DMLib.IO.Path
 
-type CanvasLayer(filename, zindex) =
+type CanvasLayer(filename: string, zindex) =
     inherit WPFBindable()
     let mutable zIdx: int = zindex
     let mutable alpha = 100.0
@@ -16,8 +16,10 @@ type CanvasLayer(filename, zindex) =
             zIdx <- v
             nameof t.ZIndex |> t.OnPropertyChanged
 
+    /// Range: [0.0 .. 1.0]
     member _.Opacity = alpha / 100.0
 
+    /// Range: [0 .. 100]
     member t.Alpha
         with get () = alpha
         and set v =

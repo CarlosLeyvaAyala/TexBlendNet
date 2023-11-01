@@ -7,6 +7,7 @@ open DMLib.Collections
 open DMLib.IO
 open System.Windows.Controls
 open Backend.Layers
+open ImageMagick
 
 type PageCtx() =
     inherit DMLib_WPF.WPFBindable()
@@ -76,3 +77,15 @@ type PageCtx() =
             with
         | [] -> CanvasLayer("", -1) // Dummy canvas
         | i :: _ -> i
+
+    member _.Blend(filename: string) =
+        let o = canvasLayers |> List.sortBy (fun i -> i.ZIndex)
+        use bg = new MagickImage(o[0].FileName)
+
+        o
+        |> List.skip 1
+        |> List.iter (fun v ->
+            use fg = new MagickImage(v.FileName)
+            bg.Blend v.Opacity fg)
+
+        bg.Write filename

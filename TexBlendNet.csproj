@@ -13,6 +13,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\DMLib-Fs-WPF\DMLib-Fs-WPF.fsproj" />
     <ProjectReference Include="..\DM_WpfControls\DM_WpfControls.csproj" />
     <ProjectReference Include="Backend\Backend.fsproj" />
   </ItemGroup>
