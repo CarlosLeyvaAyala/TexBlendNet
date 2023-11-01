@@ -8,6 +8,8 @@ open DMLib.IO
 open System.Windows.Controls
 open Backend.Layers
 open ImageMagick
+open System
+open System.Diagnostics
 
 type PageCtx() =
     inherit DMLib_WPF.WPFBindable()
@@ -16,6 +18,7 @@ type PageCtx() =
     let mutable sortedLayers: string list = []
     let mutable canvasLayers: CanvasLayer list = []
     let mutable selectedIdx = -1
+    let mutable isExporting = false
 
     let addCanvasLayer filename =
         let topMost =
@@ -79,12 +82,35 @@ type PageCtx() =
 
     member _.Blend(filename: string) =
         let o = canvasLayers |> List.sortBy (fun i -> i.ZIndex)
-        use bg = new MagickImage(o[0].FileName)
+        let bg = new MagickImage(o[0].FileName)
 
-        o
-        |> List.skip 1
-        |> List.iter (fun v ->
-            use fg = new MagickImage(v.FileName)
-            bg.Blend v.Opacity fg)
+        let generate =
+            o
+            |> List.skip 1
+            |> List.map (fun v ->
+                fun () ->
+                    let fg = new MagickImage(v.FileName)
+                    bg.Blend v.Opacity fg)
 
-        bg.Write filename
+        let save () = bg.Write filename
+
+        generate
+        |> List.toArray
+        |> Array.append' [| save |]
+        |> Array.map (fun f -> Action(f))
+
+    member _.ProgressAsInt (i: int) (n: int) =
+        Debug.WriteLine i
+        Debug.WriteLine n
+        Debug.WriteLine DateTime.Now
+
+        float (i + 1) / float n
+        |> MathL.floatToPercent
+        |> int
+
+    // TODO: Use state machine
+    member t.IsExporting
+        with get () = isExporting
+        and set v =
+            isExporting <- v
+            nameof t.IsExporting |> t.OnPropertyChanged
