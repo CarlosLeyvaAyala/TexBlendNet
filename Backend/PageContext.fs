@@ -24,16 +24,13 @@ type PageCtx() =
         let topMost =
             match canvasLayers with
             | [] -> 0
-            | lst ->
-                lst
-                |> List.maxBy (fun v -> v.ZIndex)
-                |> fun v -> v.ZIndex + 1
+            | lst -> lst |> List.maxBy (fun v -> v.ZIndex) |> (fun v -> v.ZIndex + 1)
 
         canvasLayers <- canvasLayers @ [ CanvasLayer(filename, topMost) ]
 
     do
         let basePath =
-            @"F:\Skyrim SE\MO2\mods\Diamond Tweaks Source\pieces\TexBlendNet\Library\Body and Feet\Color\"
+            @"E:\Skyrim SE\MO2\mods\Diamond Tweaks Source\pieces\TexBlendNet\Library\Body and Feet\Color\"
 
         Directory.GetFiles(basePath, "*.*", SearchOption.AllDirectories)
         |> Array.Parallel.filter (function
@@ -45,10 +42,7 @@ type PageCtx() =
     member _.Root = root
 
     member _.LayersDisplay =
-        sortedLayers
-        |> List.map SortableLayer
-        |> List.rev
-        |> toObservableCollection
+        sortedLayers |> List.map SortableLayer |> List.rev |> toObservableCollection
 
     member _.CanvasLayers = canvasLayers |> toObservableCollection
 
@@ -56,9 +50,7 @@ type PageCtx() =
         sortedLayers <- sortedLayers @ [ filename ]
         addCanvasLayer filename
 
-        [ nameof t.LayersDisplay
-          nameof t.CanvasLayers ]
-        |> t.OnPropertyChanged
+        [ nameof t.LayersDisplay; nameof t.CanvasLayers ] |> t.OnPropertyChanged
 
     member t.SelectLayerIndex
         with get () = selectedIdx
@@ -74,9 +66,7 @@ type PageCtx() =
             nameof t.SelectedLayer |> t.OnPropertyChanged
 
     member _.SelectedLayer =
-        match canvasLayers
-              |> List.filter (fun v -> v.ZIndex = selectedIdx)
-            with
+        match canvasLayers |> List.filter (fun v -> v.ZIndex = selectedIdx) with
         | [] -> CanvasLayer("", -1) // Dummy canvas
         | i :: _ -> i
 
@@ -104,9 +94,7 @@ type PageCtx() =
         Debug.WriteLine n
         Debug.WriteLine DateTime.Now
 
-        float (i + 1) / float n
-        |> MathL.floatToPercent
-        |> int
+        float (i + 1) / float n |> MathL.floatToPercent |> int
 
     // TODO: Use state machine
     member t.IsExporting
