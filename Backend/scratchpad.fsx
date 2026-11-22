@@ -113,3 +113,18 @@ root.Items[0].Items[0].Items[0].Items[0]
 root.Items[0].Items[0].Items[0].Items[0].Items[0]
 
 fst files[0] |> changeExt "txt"
+
+
+
+let fn =
+    @"E:\Skyrim SE\MO2\mods\Diamond Tweaks Source\pieces\TexBlendNet\Library\Body and Feet\Color\Diamond Skin\xx.png"
+
+@"E:\Skyrim SE\MO2\mods\Diamond Tweaks Source\pieces\TexBlendNet\Library\Body and Feet\Color\Diamond Skin\flat breasts.png"
+|> changeExt ".ignore"
+|> File.Exists
+
+let (|ShouldBeIgnored|_|) fn =
+    fn |> changeExt ".ignore" |> File.Exists |> Option.ofBool ()
+
+(|ShouldBeIgnored|_|)
+    "E:\Skyrim SE\MO2\mods\Diamond Tweaks Source\pieces\TexBlendNet\Library\Body and Feet\Color\Diamond Skin\xx.png"

@@ -32,11 +32,15 @@ type PageCtx() =
         let basePath =
             @"E:\Skyrim SE\MO2\mods\Diamond Tweaks Source\pieces\TexBlendNet\Library\Body and Feet\Color\"
 
+        let (|ShouldBeIgnored|_|) fn =
+            fn |> Path.changeExt ".ignore" |> File.Exists |> Option.ofBool ()
+
         Directory.GetFiles(basePath, "*.*", SearchOption.AllDirectories)
         |> Array.Parallel.filter (function
+            | ShouldBeIgnored _ -> false
             | IsInExtensionList [ "png" ] _ -> true
             | _ -> false)
-        |> Array.Parallel.map (Tuple.dupMapSnd (replace basePath ""))
+        |> Array.map (Tuple.dupMapSnd (replace basePath ""))
         |> Array.iter (fun v -> root.Add v)
 
     member _.Root = root

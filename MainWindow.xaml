@@ -17,103 +17,103 @@
         ResizeMode="CanMinimize"
         WindowStartupLocation="CenterScreen"
         mc:Ignorable="d">
-  <Window.DataContext>
-    <ctx:PageCtx x:Name="ctx" />
-  </Window.DataContext>
+    <Window.DataContext>
+        <ctx:PageCtx x:Name="ctx" />
+    </Window.DataContext>
 
-  <Window.Resources>
-    <uw:StringToImgConverter x:Key="StringToImgConverter" />
+    <Window.Resources>
+        <uw:StringToImgConverter x:Key="StringToImgConverter" />
 
-    <cm:BackgroundWorker x:Key="backgroundWorker"
+        <cm:BackgroundWorker x:Key="backgroundWorker"
                          DoWork="BgwDoWork"
                          ProgressChanged="BgwProgressChanged"
                          RunWorkerCompleted="BgwRunWorkerCompleted"
                          WorkerReportsProgress="True"
                          WorkerSupportsCancellation="False" />
-  </Window.Resources>
+    </Window.Resources>
 
-  <Window.CommandBindings>
+    <Window.CommandBindings>
 
-    <CommandBinding CanExecute="OnCanGenerate"
+        <CommandBinding CanExecute="OnCanGenerate"
                     Command="c:AppCmds.Generate"
                     Executed="OnGenerate" />
-  </Window.CommandBindings>
+    </Window.CommandBindings>
 
-  <DockPanel Background="{StaticResource MaterialDesignDarkSeparatorBackground}">
-    <!--  MENU  -->
-    <md:ColorZone md:ElevationAssist.Elevation="Dp2"
+    <DockPanel Background="{StaticResource MaterialDesignDarkSeparatorBackground}">
+        <!--  MENU  -->
+        <md:ColorZone md:ElevationAssist.Elevation="Dp2"
                   DockPanel.Dock="Top"
                   Mode="PrimaryMid">
-      <Menu IsEnabled="{Binding IsExporting, Converter={StaticResource InvertBooleanConverter}}">
-        <MenuItem Header="_File">
-          <MenuItem Command="c:AppCmds.Generate"
+            <Menu IsEnabled="{Binding IsExporting, Converter={StaticResource InvertBooleanConverter}}">
+                <MenuItem Header="_File">
+                    <MenuItem Command="c:AppCmds.Generate"
                     Header="Blend images"
                     ToolTip="{Binding RelativeSource={RelativeSource Self}, Path=Command.Text}" />
-        </MenuItem>
-        <MenuItem Header="About" />
-      </Menu>
-    </md:ColorZone>
+                </MenuItem>
+                <MenuItem Header="About" />
+            </Menu>
+        </md:ColorZone>
 
-    <!--  STATUS  -->
-    <StatusBar DockPanel.Dock="Bottom">
-      <StatusBar.ItemsPanel>
-        <ItemsPanelTemplate>
-          <Grid />
-        </ItemsPanelTemplate>
-      </StatusBar.ItemsPanel>
+        <!--  STATUS  -->
+        <StatusBar DockPanel.Dock="Bottom">
+            <StatusBar.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <Grid />
+                </ItemsPanelTemplate>
+            </StatusBar.ItemsPanel>
 
-      <StatusBarItem Grid.Column="0">
-        <ProgressBar x:Name="progressBar"
+            <StatusBarItem Grid.Column="0">
+                <ProgressBar x:Name="progressBar"
                      Width="800"
                      Height="16"
                      HorizontalAlignment="Stretch"
                      HorizontalContentAlignment="Stretch"
                      Style="{StaticResource MaterialDesignLinearProgressBar}"
                      Value="0" />
-      </StatusBarItem>
+            </StatusBarItem>
 
-      <StatusBarItem>
-        <TextBlock x:Name="txtExporting"
+            <StatusBarItem>
+                <TextBlock x:Name="txtExporting"
                    Width="{Binding ElementName=progressBar, Path=ActualWidth}"
                    VerticalAlignment="Center"
                    FontSize="12"
                    Foreground="White"
                    TextAlignment="Center" />
-      </StatusBarItem>
-    </StatusBar>
+            </StatusBarItem>
+        </StatusBar>
 
-    <!--  CONTENTS  -->
-    <Grid x:Name="pnlMain"
+        <!--  CONTENTS  -->
+        <Grid x:Name="pnlMain"
           Margin="{StaticResource mgPageContent}"
           IsEnabled="{Binding IsExporting, Converter={StaticResource InvertBooleanConverter}}">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="7*" MinWidth="100" />
-        <ColumnDefinition Width="{StaticResource ContentSep_RowWidthNaarrow}" />
-        <ColumnDefinition Width="4*" MinWidth="200" />
-      </Grid.ColumnDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="7*" MinWidth="100" />
+                <ColumnDefinition Width="{StaticResource ContentSep_RowWidthNaarrow}" />
+                <ColumnDefinition Width="4*" MinWidth="200" />
+            </Grid.ColumnDefinitions>
 
-      <!--  IMAGES  -->
-      <StackPanel x:Name="dummyPnl">
-        <ItemsControl ItemsSource="{Binding CanvasLayers}">
-          <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate>
-              <Canvas />
-            </ItemsPanelTemplate>
-          </ItemsControl.ItemsPanel>
-          <ItemsControl.ItemTemplate>
-            <DataTemplate>
-              <Image xmlns:ct="clr-namespace:Backend.Layers;assembly=Backend"
+            <!--  IMAGES  -->
+            <StackPanel x:Name="dummyPnl">
+                <ItemsControl ItemsSource="{Binding CanvasLayers}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <Canvas />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Image xmlns:ct="clr-namespace:Backend.Layers;assembly=Backend"
                      MaxWidth="{Binding ElementName=dummyPnl, Path=ActualWidth}"
                      MaxHeight="{Binding ElementName=dummyPnl, Path=ActualHeight}"
                      Panel.ZIndex="{Binding ZIndex}"
                      d:DataContext="{d:DesignInstance ct:CanvasLayer}"
                      Opacity="{Binding Opacity}"
                      Source="{Binding FileName, Converter={StaticResource StringToImgConverter}, IsAsync=True}" />
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
 
-        <!--<Canvas x:Name="cnvBlended">
+                <!--<Canvas x:Name="cnvBlended">
           <Canvas.Resources>
             <Style TargetType="Image">
               <Setter Property="MaxWidth" Value="{Binding ElementName=dummyPnl, Path=ActualWidth}" />
@@ -129,104 +129,104 @@
                  Opacity="0.3"
                  Source="F:\Skyrim SE\MO2\mods\Diamond Tweaks Source\pieces\ghost.png" />
         </Canvas>-->
-      </StackPanel>
+            </StackPanel>
 
-      <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" />
+            <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" />
 
-      <Grid Grid.Column="2">
-        <Grid.RowDefinitions>
-          <RowDefinition Height="3*" MinHeight="100" />
-          <RowDefinition Height="10" />
-          <RowDefinition Height="2*" MinHeight="100" />
-        </Grid.RowDefinitions>
-        <Grid.Resources>
-          <Style BasedOn="{StaticResource MaterialDesignCardGroupBox}" TargetType="GroupBox" />
-        </Grid.Resources>
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="3*" MinHeight="100" />
+                    <RowDefinition Height="10" />
+                    <RowDefinition Height="2*" MinHeight="100" />
+                </Grid.RowDefinitions>
+                <Grid.Resources>
+                    <Style BasedOn="{StaticResource MaterialDesignCardGroupBox}" TargetType="GroupBox" />
+                </Grid.Resources>
 
-        <GroupBox Header="Library">
-          <TreeView x:Name="trvLibrary"
+                <GroupBox Header="Library">
+                    <TreeView x:Name="trvLibrary"
                     KeyDown="OnLibraryKeyDown"
                     MouseDoubleClick="OnLibraryDoubleClick">
-            <TreeView.ItemTemplate>
-              <HierarchicalDataTemplate DataType="{x:Type ctx:LibraryItem}" ItemsSource="{Binding Items}">
-                <StackPanel Orientation="Horizontal">
-                  <StackPanel.Style>
-                    <Style TargetType="StackPanel">
-                      <Style.Triggers>
-                        <DataTrigger Binding="{Binding HasTooltip}" Value="True">
-                          <Setter Property="ToolTip" Value="{Binding Tooltip}" />
-                          <Setter Property="Cursor" Value="Help" />
-                        </DataTrigger>
-                      </Style.Triggers>
-                    </Style>
-                  </StackPanel.Style>
+                        <TreeView.ItemTemplate>
+                            <HierarchicalDataTemplate DataType="{x:Type ctx:LibraryItem}" ItemsSource="{Binding Items}">
+                                <StackPanel Orientation="Horizontal">
+                                    <StackPanel.Style>
+                                        <Style TargetType="StackPanel">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasTooltip}" Value="True">
+                                                    <Setter Property="ToolTip" Value="{Binding Tooltip}" />
+                                                    <Setter Property="Cursor" Value="Help" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </StackPanel.Style>
 
-                  <md:PackIcon Margin="0,0,5,0">
-                    <md:PackIcon.Style>
-                      <Style TargetType="md:PackIcon">
-                        <Setter Property="Kind" Value="FolderOutline" />
-                        <Setter Property="Foreground" Value="Gold" />
-                        <Style.Triggers>
-                          <DataTrigger Binding="{Binding IsFile}" Value="True">
-                            <Setter Property="Kind" Value="Image" />
-                            <Setter Property="Foreground" Value="{StaticResource SecondaryHueMidBrush}" />
-                          </DataTrigger>
-                        </Style.Triggers>
-                      </Style>
-                    </md:PackIcon.Style>
-                  </md:PackIcon>
+                                    <md:PackIcon Margin="0,0,5,0">
+                                        <md:PackIcon.Style>
+                                            <Style TargetType="md:PackIcon">
+                                                <Setter Property="Kind" Value="FolderOutline" />
+                                                <Setter Property="Foreground" Value="Gold" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsFile}" Value="True">
+                                                        <Setter Property="Kind" Value="Image" />
+                                                        <Setter Property="Foreground" Value="{StaticResource SecondaryHueMidBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </md:PackIcon.Style>
+                                    </md:PackIcon>
 
-                  <md:PackIcon Margin="0,0,5,0"
+                                    <md:PackIcon Margin="0,0,5,0"
                                Foreground="{StaticResource SecondaryHueLightBrush}"
                                Kind="Warning"
                                Visibility="{Binding HasWarning, Converter={StaticResource BooleanToVisibilityConverter}}" />
 
-                  <TextBlock Text="{Binding Header}" />
-                </StackPanel>
-              </HierarchicalDataTemplate>
-            </TreeView.ItemTemplate>
-            <TreeView.ItemContainerStyle>
-              <Style BasedOn="{StaticResource MaterialDesignTreeViewItem}" TargetType="TreeViewItem">
-                <Setter Property="TreeViewItem.IsExpanded" Value="True" />
-              </Style>
-            </TreeView.ItemContainerStyle>
-          </TreeView>
-        </GroupBox>
+                                    <TextBlock Text="{Binding Header}" />
+                                </StackPanel>
+                            </HierarchicalDataTemplate>
+                        </TreeView.ItemTemplate>
+                        <TreeView.ItemContainerStyle>
+                            <Style BasedOn="{StaticResource MaterialDesignTreeViewItem}" TargetType="TreeViewItem">
+                                <Setter Property="TreeViewItem.IsExpanded" Value="True" />
+                            </Style>
+                        </TreeView.ItemContainerStyle>
+                    </TreeView>
+                </GroupBox>
 
-        <GridSplitter Grid.Row="1" HorizontalAlignment="Stretch" />
+                <GridSplitter Grid.Row="1" HorizontalAlignment="Stretch" />
 
-        <GroupBox Grid.Row="2" Header="Layers">
-          <DockPanel Margin="{StaticResource mgGroupBoxContent}">
-            <Grid DockPanel.Dock="Top">
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="auto" />
-                <ColumnDefinition Width="*" />
-              </Grid.ColumnDefinitions>
-              <TextBlock Text="Opacity:   " />
-              <Slider Grid.Column="2"
+                <GroupBox Grid.Row="2" Header="Layers">
+                    <DockPanel Margin="{StaticResource mgGroupBoxContent}">
+                        <Grid DockPanel.Dock="Top">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Opacity:   " />
+                            <Slider Grid.Column="2"
                       LargeChange="5"
                       Maximum="100"
                       Value="{Binding SelectedLayer.Alpha, Mode=TwoWay, FallbackValue=100}">
-                <Slider.Style>
-                  <Style BasedOn="{StaticResource MaterialDesignDiscreteHorizontalSlider}" TargetType="Slider">
-                    <Style.Triggers>
-                      <DataTrigger Binding="{Binding ElementName=lstLayers, Path=SelectedIndex}" Value="-1">
-                        <Setter Property="IsEnabled" Value="False" />
-                      </DataTrigger>
-                    </Style.Triggers>
-                  </Style>
-                </Slider.Style>
-              </Slider>
-            </Grid>
+                                <Slider.Style>
+                                    <Style BasedOn="{StaticResource MaterialDesignDiscreteHorizontalSlider}" TargetType="Slider">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ElementName=lstLayers, Path=SelectedIndex}" Value="-1">
+                                                <Setter Property="IsEnabled" Value="False" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Slider.Style>
+                            </Slider>
+                        </Grid>
 
-            <ListBox x:Name="lstLayers"
+                        <ListBox x:Name="lstLayers"
                      Margin="{StaticResource mgTopNarrow}"
                      d:ItemsSource="{d:SampleData ItemCount=10}"
                      ItemsSource="{Binding LayersDisplay}"
                      SelectionChanged="OnLayerSelected" />
-          </DockPanel>
-        </GroupBox>
-      </Grid>
-    </Grid>
-  </DockPanel>
+                    </DockPanel>
+                </GroupBox>
+            </Grid>
+        </Grid>
+    </DockPanel>
 </Window>
