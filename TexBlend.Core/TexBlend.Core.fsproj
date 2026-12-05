@@ -8,7 +8,12 @@
   <ItemGroup>
     <Compile Include="Domain.fs" />
     <Compile Include="Scanner.fs" />
+    <Compile Include="TextureEngine.fs" />
     <None Include="scratchpad.fsx" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="DirectXTexNet" Version="1.0.7" />
   </ItemGroup>
 
   <ItemGroup>
