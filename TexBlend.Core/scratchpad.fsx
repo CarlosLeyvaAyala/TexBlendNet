@@ -81,26 +81,24 @@ module Scanner =
                   Tooltip = f.FullName |> changeExt "txt" |> File.readAllText |> Option.defaultValue ""
                   Children = [] })
 
-        let allChildren = childDirs @ childFiles
-
-        if List.isEmpty allChildren then
-            None
-        else
+        match childDirs @ childFiles with
+        | [] -> None
+        | allChildren ->
             let fileChildren = allChildren |> List.filter (fun c -> not c.IsDirectory)
             let dirChildren = allChildren |> List.filter (fun c -> c.IsDirectory)
 
             // VS Code style compaction: If there are NO files and EXACTLY ONE subfolder,
             // flatten them into a single combined node label.
-            if List.isEmpty fileChildren && dirChildren.Length = 1 then
-                let singleChild = dirChildren.Head
-
+            match fileChildren, dirChildren with
+            | [], [ singleChild ] ->
                 Some
                     { Name = sprintf "%s / %s" dirInfo.Name singleChild.Name
                       FullPath = singleChild.FullPath
                       IsDirectory = true
                       Tooltip = ""
                       Children = singleChild.Children }
-            else
+
+            | _ ->
                 Some
                     { Name = dirInfo.Name
                       FullPath = dirInfo.FullName
