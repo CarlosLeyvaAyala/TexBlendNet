@@ -38,39 +38,37 @@ let loadTexture (filePath: string) : TextureData =
 
 /// Composites visible layers from bottom to top supporting Normal, Add, and Multiply blend modes
 let compositeLayers (layers: LayerItem seq) : TextureData option =
-    let visibleLayers = layers |> Seq.filter (fun l -> l.IsVisible) |> Seq.toArray
-
-    if visibleLayers.Length = 0 then
-        None
-    else
+    match layers |> Seq.filter _.IsVisible |> Seq.toArray with
+    | [||] -> None
+    | visibleLayers ->
         let width = visibleLayers.[0].Texture.Width
         let height = visibleLayers.[0].Texture.Height
         let totalBytes = width * height * 4
         let output = Array.zeroCreate<byte> totalBytes
 
+        // Use `for` instead of `Array.iter` for performance reasons.
         for layer in visibleLayers do
             if layer.Texture.Width = width && layer.Texture.Height = height then
                 let src = layer.Texture.Pixels
                 let opacity = Math.Clamp(layer.Opacity, 0.0f, 1.0f)
 
                 for i in 0..4 .. (totalBytes - 4) do
-                    let sr = float32 src.[i] / 255.0f
-                    let sg = float32 src.[i + 1] / 255.0f
-                    let sb = float32 src.[i + 2] / 255.0f
-                    let sa = (float32 src.[i + 3] / 255.0f) * opacity
+                    let sr = float32 src[i] / 255.0f
+                    let sg = float32 src[i + 1] / 255.0f
+                    let sb = float32 src[i + 2] / 255.0f
+                    let sa = (float32 src[i + 3] / 255.0f) * opacity
 
                     if sa > 0.0f then
-                        let dr = float32 output.[i] / 255.0f
-                        let dg = float32 output.[i + 1] / 255.0f
-                        let db = float32 output.[i + 2] / 255.0f
-                        let da = float32 output.[i + 3] / 255.0f
+                        let dr = float32 output[i] / 255.0f
+                        let dg = float32 output[i + 1] / 255.0f
+                        let db = float32 output[i + 2] / 255.0f
+                        let da = float32 output[i + 3] / 255.0f
 
                         let br, bg, bb =
                             match layer.BlendMode with
                             | BlendMode.Add -> min 1.0f (dr + sr), min 1.0f (dg + sg), min 1.0f (db + sb)
                             | BlendMode.Multiply -> dr * sr, dg * sg, db * sb
-                            | BlendMode.Normal
-                            | _ -> sr, sg, sb
+                            | BlendMode.Normal -> sr, sg, sb
 
                         let outA = sa + da * (1.0f - sa)
 
@@ -79,10 +77,10 @@ let compositeLayers (layers: LayerItem seq) : TextureData option =
                             let outG = (bg * sa + dg * da * (1.0f - sa)) / outA
                             let outB = (bb * sa + db * da * (1.0f - sa)) / outA
 
-                            output.[i] <- byte (Math.Clamp(outR * 255.0f, 0.0f, 255.0f))
-                            output.[i + 1] <- byte (Math.Clamp(outG * 255.0f, 0.0f, 255.0f))
-                            output.[i + 2] <- byte (Math.Clamp(outB * 255.0f, 0.0f, 255.0f))
-                            output.[i + 3] <- byte (Math.Clamp(outA * 255.0f, 0.0f, 255.0f))
+                            output[i] <- byte (Math.Clamp(outR * 255.0f, 0.0f, 255.0f))
+                            output[i + 1] <- byte (Math.Clamp(outG * 255.0f, 0.0f, 255.0f))
+                            output[i + 2] <- byte (Math.Clamp(outB * 255.0f, 0.0f, 255.0f))
+                            output[i + 3] <- byte (Math.Clamp(outA * 255.0f, 0.0f, 255.0f))
 
         Some
             { Width = width
