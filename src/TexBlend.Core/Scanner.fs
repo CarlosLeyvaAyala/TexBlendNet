@@ -69,8 +69,21 @@ let rec private scanRecursive (dirInfo: DirectoryInfo) : FileNode option =
                   Tooltip = ""
                   Children = allChildren }
 
+let rec private sortChildren (f: FileNode) =
+    match f.Children with
+    | [] -> f
+    | children ->
+        let sortedSubs = children |> List.map sortChildren
+
+        { f with
+            Children = sortedSubs |> List.sortBy _.Name }
+
 let internal scanDirectory (rootPath: string) : FileNode option =
     let dirInfo = DirectoryInfo(rootPath)
-    if not dirInfo.Exists then None else scanRecursive dirInfo
+
+    if not dirInfo.Exists then
+        None
+    else
+        dirInfo |> scanRecursive |> Option.map sortChildren
 
 let ScanDirectory (rootPath: string) : FileNode = scanDirectory rootPath |> Option.toObj
