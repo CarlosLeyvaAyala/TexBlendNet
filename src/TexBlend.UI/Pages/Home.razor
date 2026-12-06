@@ -1,28 +1,32 @@
 ﻿@page "/"
 @using TexBlend.Core
 
-<div style="height: calc(100vh - 32px); background-color: #282828; box-sizing: border-box; padding: 8px; overflow: hidden;">
+<div style="height: calc(100vh - 32px); background-color: #282828; box-sizing: border-box; overflow: hidden;">
     <MudGrid Spacing="2" Class="h-100" Style="margin: 0; width: 100%;">
         
         <!-- LEFT PANEL: File Tree / Texture Navigator -->
         <MudItem xs="3" Class="h-100">
-            <MudPaper Elevation="2" Class="pa-3 h-100 d-flex flex-column" Style="background-color: #333333; color: #f0f0f0; border: 1px solid #404040; box-sizing: border-box;">
-                <div class="mb-2">
-                    <MudText Typo="Typo.subtitle2" Color="Color.Inherit">Texture Directory</MudText>
-                </div>
-                <MudDivider Class="mb-2" />
-                
-                <div class="flex-grow-1 overflow-y-auto d-flex flex-column align-center justify-center text-center">
-                    @if (rootNode != null) {
+            <MudPaper Elevation="2" Class="h-100 d-flex flex-column" Style="background-color: #333333; color: #f0f0f0; border: 1px solid #404040; box-sizing: border-box;">
+                @if (rootNode != null) {
+                    <div style="padding: 12px 12px 8px 12px;">
+                        <MudText Typo="Typo.subtitle2" Color="Color.Inherit">Texture Directory</MudText>
+                    </div>
+                    <MudDivider />
+                    <div style="flex: 1; overflow-y: auto; padding: 12px;">
                         <MudText Typo="Typo.body2" Style="color: #a0a0a0;">@rootNode.Name</MudText>
-                    }
-                    else {
-                        <MudText Typo="Typo.caption" Class="mb-3" Style="color: #808080;">No directory loaded. Select a Skyrim Data/Textures folder.</MudText>
+                    </div>
+                }
+                else {
+                    <!-- True vertical center when empty -->
+                    <div style="flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 12px;">
+                        <MudText Typo="Typo.caption" Class="mb-3" Style="color: #808080; max-width: 220px; line-height: 1.4;">
+                            No directory loaded. Select a Skyrim Data/Textures folder.
+                        </MudText>
                         <MudButton Variant="Variant.Outlined" Size="Size.Small" Color="Color.Primary" OnClick="OpenDirectoryPicker">
                             Browse...
                         </MudButton>
-                    }
-                </div>
+                    </div>
+                }
             </MudPaper>
         </MudItem>
 
@@ -33,7 +37,7 @@
             </MudPaper>
         </MudItem>
 
-        <!-- RIGHT PANEL: Layer Stack & Blend Controls -->
+        <!-- RIGHT PANEL: Layers & Blend Controls -->
         <MudItem xs="3" Class="h-100">
             <MudPaper Elevation="2" Class="pa-3 h-100 d-flex flex-column" Style="background-color: #333333; color: #f0f0f0; border: 1px solid #404040; box-sizing: border-box;">
                 <MudText Typo="Typo.subtitle2" Class="mb-2">Layers</MudText>
@@ -60,21 +64,13 @@
 
             </MudPaper>
         </MudItem>
+
     </MudGrid>
 </div>
 
 <style>
     .h-100 {
         height: 100% !important;
-    }
-
-    .preview-canvas-box {
-        width: 300px;
-        height: 300px;
-        border: 2px dashed #404040;
-        background-color: #252525;
-        border-radius: 4px;
-        flex-direction: column;
     }
 </style>
 
