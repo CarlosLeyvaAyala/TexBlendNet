@@ -135,7 +135,7 @@
 
     private (string Icon, string Color) GetNodeIconAndColor(FileNode node) {
         if (node.IsDirectory) {
-            return (Icons.Material.Filled.Folder, "#f1c40f"); // Yellow folder
+            return (Icons.Material.Filled.Folder, "#F5B041"); // Yellow folder
         }
         else if (node.Name.EndsWith(".dds", StringComparison.OrdinalIgnoreCase)) {
             return (Icons.Material.Filled.Image, "#3498db"); // Blue image file for dds
