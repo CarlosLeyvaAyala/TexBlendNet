@@ -26,7 +26,10 @@
                                 }
                                 <MudTreeViewItem Text="@context.Text" Value="@context.Value" Items="@context.Children">
                                     <BodyContent Context="item">
-                                        <div class="d-flex align-center" style="gap: 6px; width: 100%;">
+                                        <div class="d-flex align-center" style="gap: 6px; width: 100%; cursor: pointer;"
+                                             @onclick:stopPropagation="!context.Value.IsDirectory"
+                                             @ondblclick="() => OnNodeDoubleClicked(context.Value)"
+                                             @ondblclick:stopPropagation="true">
                                             <MudIcon Icon="@nodeInfo.Icon" Style="@($"color: {nodeInfo.Color}; font-size: 16px;")" />
                                             <span style="font-size: 13px; color: #e0e0e0;">@item.Text</span>
                                         </div>
@@ -62,28 +65,39 @@
             <MudPaper Elevation="2" Class="h-100 d-flex flex-column" Style="background-color: #333333; color: #f0f0f0; border: 1px solid #404040; box-sizing: border-box; overflow: hidden;">
                 <!-- Darker Photoshop-style Header Banner -->
                 <div style="background-color: #202020; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #181818; user-select: none;">
-                    <MudText Typo="Typo.subtitle2" Style="color: #e0e0e0; font-weight: 400; font-size: 13px;">Layers</MudText>
+                    <MudText Typo="Typo.subtitle2" Style="color: #e0e0e0; font-weight: 400; font-size: 13px;">Layers (@_layers.Count)</MudText>
                 </div>
 
                 <div style="flex: 1; overflow-y: auto; padding: 12px;">
-                    <!-- Layer Item Card -->
-                    <MudCard Elevation="1" Class="pa-2 mb-2" Style="background-color: #2b2b2b; border: 1px solid #404040;">
-                        <div class="d-flex justify-between align-center">
-                            <MudText Typo="Typo.body2">Base Skin_Diffuse.dds</MudText>
-                            <MudCheckBox T="bool" Value="true" Dense="true" Color="Color.Primary" />
+                    @if (_layers.Count == 0) {
+                        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-align: center; color: #808080;">
+                            <MudText Typo="Typo.caption">Double-click any file in the library to add it as a layer.</MudText>
                         </div>
-                        <div class="mt-2">
-                            <MudText Typo="Typo.caption" Style="color: #a0a0a0;">Opacity</MudText>
-                            <MudSlider T="double" Value="100" Min="0" Max="100" Step="1" Color="Color.Primary" />
-                        </div>
-                        <div class="mt-1">
-                            <MudSelect T="string" Label="Blend Mode" Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_selectedBlendMode">
-                                <MudSelectItem Value="@("Normal")">Normal</MudSelectItem>
-                                <MudSelectItem Value="@("Multiply")">Multiply</MudSelectItem>
-                                <MudSelectItem Value="@("Overlay")">Overlay</MudSelectItem>
-                            </MudSelect>
-                        </div>
-                    </MudCard>
+                    }
+                    else {
+                        @foreach (var layer in _layers) {
+                            <MudCard Elevation="1" Class="pa-2 mb-2" Style="background-color: #2b2b2b; border: 1px solid #404040;">
+                                <div class="d-flex justify-between align-center">
+                                    <MudText Typo="Typo.body2" Style="font-size: 12px; word-break: break-all;">@layer.Name</MudText>
+                                    <div class="d-flex align-center">
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Style="color: #a0a0a0; padding: 2px;" OnClick="() => _layers.Remove(layer)" />
+                                        <MudCheckBox T="bool" @bind-Value="layer.IsVisible" Dense="true" Color="Color.Primary" />
+                                    </div>
+                                </div>
+                                <div class="mt-2">
+                                    <MudText Typo="Typo.caption" Style="color: #a0a0a0;">Opacity: @layer.Opacity%</MudText>
+                                    <MudSlider T="double" @bind-Value="layer.Opacity" Min="0" Max="100" Step="1" Color="Color.Primary" />
+                                </div>
+                                <div class="mt-1">
+                                    <MudSelect T="string" Label="Blend Mode" Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="layer.BlendMode">
+                                        <MudSelectItem Value="@("Normal")">Normal</MudSelectItem>
+                                        <MudSelectItem Value="@("Multiply")">Multiply</MudSelectItem>
+                                        <MudSelectItem Value="@("Overlay")">Overlay</MudSelectItem>
+                                    </MudSelect>
+                                </div>
+                            </MudCard>
+                        }
+                    }
                 </div>
             </MudPaper>
         </MudItem>
@@ -99,14 +113,12 @@
 
 @code {
     private FileNode? rootNode;
-    private string _selectedBlendMode = "Normal";
+    private List<LayerItem> _layers = new();
 
     private void OpenDirectoryPicker() {
         var mainWindow = PhotinoBlazor.MainWindow;
         if (mainWindow != null) {
-            string[] folders = mainWindow.ShowOpenFolder(
-                "Select the TexBlend.NET library Folder"
-            );
+            string[] folders = mainWindow.ShowOpenFolder("Select the TexBlend.NET library Folder");
 
             if (folders != null && folders.Length > 0 && !string.IsNullOrEmpty(folders[0])) {
                 string selectedPath = folders[0];
@@ -118,6 +130,22 @@
                     System.Diagnostics.Debug.WriteLine($"Error scanning directory: {ex.Message}");
                 }
 
+                StateHasChanged();
+            }
+        }
+    }
+
+    private void OnNodeDoubleClicked(FileNode node) {
+        if (node != null && !node.IsDirectory) {
+            // Prevent duplicate entries for the same file path
+            if (!_layers.Any(l => l.FullPath == node.FullPath)) {
+                _layers.Add(new LayerItem {
+                    Name = node.Name,
+                    FullPath = node.FullPath,
+                    IsVisible = true,
+                    Opacity = 100,
+                    BlendMode = "Normal"
+                });
                 StateHasChanged();
             }
         }
@@ -143,5 +171,13 @@
         else {
             return (Icons.Material.Filled.InsertDriveFile, "#e74c3c"); // Red file for other formats
         }
+    }
+
+    public class LayerItem {
+        public string Name { get; set; } = string.Empty;
+        public string FullPath { get; set; } = string.Empty;
+        public bool IsVisible { get; set; } = true;
+        public double Opacity { get; set; } = 100;
+        public string BlendMode { get; set; } = "Normal";
     }
 }
