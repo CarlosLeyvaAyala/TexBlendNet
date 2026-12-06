@@ -17,7 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\DMLib-FSharp\DMLib-FSharp.fsproj" />
+    <ProjectReference Include="..\..\..\DMLib-FSharp\DMLib-FSharp.fsproj" />
   </ItemGroup>
 
 </Project>
