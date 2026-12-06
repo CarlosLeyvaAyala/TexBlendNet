@@ -1,7 +1,95 @@
 ﻿@page "/"
+@using TexBlend.Core
 
-<MudText>Welcome to a new Photino Blazor app!</MudText>
+<div style="height: calc(100vh - 32px); background-color: #282828; box-sizing: border-box; padding: 8px; overflow: hidden;">
+    <MudGrid Spacing="2" Class="h-100" Style="margin: 0; width: 100%;">
+        
+        <!-- LEFT PANEL: File Tree / Texture Navigator -->
+        <MudItem xs="3" Class="h-100">
+            <MudPaper Elevation="2" Class="pa-3 h-100 d-flex flex-column" Style="background-color: #333333; color: #f0f0f0; border: 1px solid #404040; box-sizing: border-box;">
+                <div class="d-flex justify-between align-center mb-2">
+                    <MudText Typo="Typo.subtitle2" Color="Color.Inherit">Texture Directory</MudText>
+                    <MudButton Variant="Variant.Outlined" Size="Size.Small" Color="Color.Primary" OnClick="OpenDirectoryPicker">
+                        Browse...
+                    </MudButton>
+                </div>
+                <MudDivider Class="mb-2" />
+                
+                <div class="flex-grow-1 overflow-y-auto">
+                    @if (rootNode != null) {
+                        <MudText Typo="Typo.body2" Style="color: #a0a0a0;">@rootNode.Name</MudText>
+                    }
+                    else {
+                        <MudText Typo="Typo.caption" Style="color: #808080;">No directory loaded. Select a Skyrim Data/Textures folder.</MudText>
+                    }
+                </div>
+            </MudPaper>
+        </MudItem>
+
+        <!-- CENTER PANEL: Texture Preview Canvas -->
+        <MudItem xs="6" Class="h-100">
+            <MudPaper Elevation="2" Class="pa-3 h-100 d-flex flex-column align-center justify-center" Style="background-color: #1e1e1e; color: #f0f0f0; border: 1px solid #404040; box-sizing: border-box;">
+                <div class="preview-canvas-box d-flex align-center justify-center">
+                    <MudIcon Icon="@Icons.Material.Filled.Image" Size="Size.Large" Style="font-size: 64px; color: #505050;" />
+                    <MudText Typo="Typo.body2" Class="mt-2" Style="color: #808080;">300x300 Texture Preview</MudText>
+                </div>
+                <div class="d-flex gap-2 mt-4">
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small">Export BC7 .dds</MudButton>
+                    <MudButton Variant="Variant.Outlined" Size="Size.Small" Style="color: #f0f0f0; border-color: #505050;">Reload Mipmaps</MudButton>
+                </div>
+            </MudPaper>
+        </MudItem>
+
+        <!-- RIGHT PANEL: Layer Stack & Blend Controls -->
+        <MudItem xs="3" Class="h-100">
+            <MudPaper Elevation="2" Class="pa-3 h-100 d-flex flex-column" Style="background-color: #333333; color: #f0f0f0; border: 1px solid #404040; box-sizing: border-box;">
+                <MudText Typo="Typo.subtitle2" Class="mb-2">Layer Stack</MudText>
+                <MudDivider Class="mb-3" />
+
+                <!-- Layer Item Card -->
+                <MudCard Elevation="1" Class="pa-2 mb-2" Style="background-color: #2b2b2b; border: 1px solid #404040;">
+                    <div class="d-flex justify-between align-center">
+                        <MudText Typo="Typo.body2">Base Skin_Diffuse.dds</MudText>
+                        <MudCheckBox T="bool" Value="true" Dense="true" Color="Color.Primary" />
+                    </div>
+                    <div class="mt-2">
+                        <MudText Typo="Typo.caption" Style="color: #a0a0a0;">Opacity</MudText>
+                        <MudSlider T="double" Value="100" Min="0" Max="100" Step="1" Color="Color.Primary" />
+                    </div>
+                    <div class="mt-1">
+                        <MudSelect T="string" Label="Blend Mode" Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_selectedBlendMode">
+                            <MudSelectItem Value="@("Normal")">Normal</MudSelectItem>
+                            <MudSelectItem Value="@("Multiply")">Multiply</MudSelectItem>
+                            <MudSelectItem Value="@("Overlay")">Overlay</MudSelectItem>
+                        </MudSelect>
+                    </div>
+                </MudCard>
+
+            </MudPaper>
+        </MudItem>
+
+    </MudGrid>
+</div>
+
+<style>
+    .h-100 {
+        height: 100% !important;
+    }
+
+    .preview-canvas-box {
+        width: 300px;
+        height: 300px;
+        border: 2px dashed #404040;
+        background-color: #252525;
+        border-radius: 4px;
+        flex-direction: column;
+    }
+</style>
 
 @code {
+    private FileNode? rootNode;
+    private string _selectedBlendMode = "Normal";
 
+    private void OpenDirectoryPicker() {
+    }
 }
