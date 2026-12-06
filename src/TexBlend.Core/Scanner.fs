@@ -69,6 +69,8 @@ let rec private scanRecursive (dirInfo: DirectoryInfo) : FileNode option =
                   Tooltip = ""
                   Children = allChildren }
 
-let scanDirectory (rootPath: string) : FileNode option =
+let internal scanDirectory (rootPath: string) : FileNode option =
     let dirInfo = DirectoryInfo(rootPath)
     if not dirInfo.Exists then None else scanRecursive dirInfo
+
+let ScanDirectory (rootPath: string) : FileNode = scanDirectory rootPath |> Option.toObj
