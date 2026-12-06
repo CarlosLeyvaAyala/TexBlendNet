@@ -33,3 +33,34 @@ input, textarea, select, [contenteditable="true"], .mud-input, .mud-input-input,
     -ms-user-select: text !important;
     user-select: text !important;
 }
+
+/* Custom Dark Scrollbars */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #282828;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #4A4A4A;
+    border-radius: 4px;
+}
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: #5A5A5A;
+    }
+/* Enable window dragging on header bars */
+.window-drag-region {
+    -webkit-app-region: drag;
+}
+
+    /* Ensure buttons and interactive controls inside the header remain clickable */
+    .window-drag-region button,
+    .window-drag-region input,
+    .window-drag-region .mud-button-root,
+    .window-drag-region .mud-icon-button {
+        -webkit-app-region: no-drag;
+    }
