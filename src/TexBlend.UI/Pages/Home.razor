@@ -19,9 +19,9 @@
 
                 @if (rootNode != null) {
                     <div style="flex: 1; overflow-y: auto; padding: 8px;">
-                        <MudTreeView T="FileNode" Items="@(rootNode.Children.Select(child => new MudBlazor.TreeItemData<FileNode> { Text = child.Name, Value = child }).ToList())">
+                        <MudTreeView T="FileNode" Items="MapChildren(rootNode.Children)">
                             <ItemTemplate>
-                                <MudTreeViewItem Text="@context.Value.Name" Value="@context.Value" />
+                                <MudTreeViewItem Text="@context.Value.Name" Value="@context.Value" Items="@context.Children" />
                             </ItemTemplate>
                         </MudTreeView>
                     </div>
@@ -102,17 +102,24 @@
                 string selectedPath = folders[0];
 
                 try {
-                    // Call your F# core scanning module/function directly
-                    // (Ensure the method signature matches your F# implementation, e.g., static member in a module or class)
                     rootNode = Scanner.ScanDirectory(selectedPath);
                 }
                 catch (Exception ex) {
-                    // Fallback or error logging if scan fails
                     System.Diagnostics.Debug.WriteLine($"Error scanning directory: {ex.Message}");
                 }
 
                 StateHasChanged();
             }
         }
+    }
+
+    private List<MudBlazor.TreeItemData<FileNode>> MapChildren(IEnumerable<FileNode> nodes) {
+        if (nodes == null) return new();
+
+        return nodes.Select(node => new MudBlazor.TreeItemData<FileNode> {
+            Text = node.Name,
+            Value = node,
+            Children = MapChildren(node.Children)
+        }).ToList();
     }
 }
