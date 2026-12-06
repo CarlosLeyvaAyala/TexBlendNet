@@ -1,0 +1,31 @@
+﻿@inherits LayoutComponentBase
+
+<MudThemeProvider Theme="@AppThemeProvider.GetTheme()" />
+<MudPopoverProvider/>
+<MudDialogProvider/>
+<MudSnackbarProvider/>
+
+<MudLayout>
+	@Body 
+	@* <MudContainer Class="px-4 py-4">
+		@Body
+	</MudContainer> *@
+	@* <MudAppBar Dense="true">
+		<MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@((e) => DrawerToggle())" />
+	</MudAppBar> *@
+
+	@* <MudMainContent>
+		<MudContainer Class="px-8 py-6">
+			@Body
+		</MudContainer>
+	</MudMainContent> *@
+</MudLayout>
+
+@code {
+	// bool _drawerOpen = true;
+
+	// void DrawerToggle()
+	// {
+	// 	_drawerOpen = !_drawerOpen;
+	// }
+}

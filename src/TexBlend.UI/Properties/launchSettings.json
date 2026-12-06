@@ -1,23 +1,22 @@
 {
-  "$schema": "https://json.schemastore.org/launchsettings.json",
-    "profiles": {
-      "http": {
-        "commandName": "Project",
-        "dotnetRunMessages": true,
-        "launchBrowser": true,
-        "applicationUrl": "http://localhost:5151",
-        "environmentVariables": {
-          "ASPNETCORE_ENVIRONMENT": "Development"
-        }
-      },
-      "https": {
-        "commandName": "Project",
-        "dotnetRunMessages": true,
-        "launchBrowser": true,
-        "applicationUrl": "https://localhost:7085;http://localhost:5151",
-        "environmentVariables": {
-          "ASPNETCORE_ENVIRONMENT": "Development"
-        }
-      }
-    }
-  }
+"$schema": "https://json.schemastore.org/launchsettings.json",
+  "profiles": {
+  "Run": {
+	  "commandName": "Project",
+	  "dotnetRunMessages": true,
+	  "environmentVariables": {
+		  "DOTNET_ENVIRONMENT": "Development"
+	  }
+  },
+	"(Watch)": {
+		"commandName": "Executable",
+		"executablePath": "dotnet",
+		"workingDirectory": "$(ProjectDir)",
+		"commandLineArgs": "watch run",
+		"environmentVariables": {
+			"DOTNET_ENVIRONMENT": "Development",
+			"DOTNET_WATCH_RESTART_ON_RUDE_EDIT": "true"
+			}
+		}
+	}
+}

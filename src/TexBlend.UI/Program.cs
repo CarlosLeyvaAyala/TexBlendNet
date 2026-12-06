@@ -1,36 +1,36 @@
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using MudBlazor.Services;
 using Photino.Blazor;
-using TexBlend.Core;
-using TexBlend.UI.Components;
 
 namespace TexBlend.UI;
 
 public class Program {
     [STAThread]
     public static void Main(string[] args) {
-        var builder = PhotinoBlazorAppBuilder.CreateDefault(args);
+        var appBuilder = PhotinoBlazorAppBuilder.CreateDefault(args);
 
-        builder.Services.AddMudServices();
-        builder.Services.AddLogging();
-        // Register your application state or F# bridge services here
-        // builder.Services.AddSingleton<TextureWorkspaceService>();
+        appBuilder.Services.AddLogging();
+        appBuilder.Services.AddMudServices();
 
-        builder.RootComponents.Add<Routes>("#app");
+        appBuilder.RootComponents.Add<App>("app");
 
-        var app = builder.Build();
+        var app = appBuilder.Build();
 
-        // Configure the native desktop window properties
         app.MainWindow
-            .SetTitle("TexBlend.NET")
-            .SetSize(1400, 900)
-            .Center();
+            .SetSize(1400, 800)
+            .Center()
+            .SetContextMenuEnabled(false)
+            .SetDevToolsEnabled(false)
+            .SetLogVerbosity(0)
+            .SetIconFile("favicon.ico")
+            .SetTitle("Texblend.NET")
+            .SetMaximized(true);
 
         AppDomain.CurrentDomain.UnhandledException += (sender, error) => {
-            // Catch desktop unhandled errors gracefully
-            System.Diagnostics.Debug.WriteLine(error.ExceptionObject.ToString());
+            app.MainWindow.ShowMessage("Fatal exception", error.ExceptionObject.ToString());
         };
 
         app.Run();
     }
 }
+
