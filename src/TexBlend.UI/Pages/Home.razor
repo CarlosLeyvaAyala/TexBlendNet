@@ -21,7 +21,13 @@
                     <div style="flex: 1; overflow-y: auto; padding: 8px;">
                         <MudTreeView T="FileNode" Items="MapChildren(rootNode.Children)">
                             <ItemTemplate>
-                                <MudTreeViewItem Text="@context.Value.Name" Value="@context.Value" Items="@context.Children" />
+                                <div class="d-flex align-center py-1">
+                                    @{
+                                        var nodeInfo = GetNodeIconAndColor(context.Value);
+                                    }
+                                    <MudIcon Icon="@nodeInfo.Icon" Style="@($"color: {nodeInfo.Color}; font-size: 16px; margin-right: 6px;")" />
+                                    <span style="font-size: 13px; color: #e0e0e0;">@context.Value.Name</span>
+                                </div>
                             </ItemTemplate>
                         </MudTreeView>
                     </div>
@@ -121,5 +127,20 @@
             Value = node,
             Children = MapChildren(node.Children)
         }).ToList();
+    }
+
+    private (string Icon, string Color) GetNodeIconAndColor(FileNode node) {
+        // If it doesn't end with .dds and has no extension (or is a directory), show a yellow folder
+        bool isDirectory = !node.Name.EndsWith(".dds", StringComparison.OrdinalIgnoreCase) && !node.Name.Contains(".");
+        
+        if (isDirectory) {
+            return (Icons.Material.Filled.Folder, "#f1c40f"); // Yellow folder
+        }
+        else if (node.Name.EndsWith(".dds", StringComparison.OrdinalIgnoreCase)) {
+            return (Icons.Material.Filled.Image, "#3498db"); // Blue image file for dds
+        }
+        else {
+            return (Icons.Material.Filled.InsertDriveFile, "#e74c3c"); // Red file for other formats
+        }
     }
 }
