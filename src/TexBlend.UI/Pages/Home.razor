@@ -217,7 +217,7 @@
         if (node != null && !node.IsDirectory) {
             if (!_layers.Any(l => l.FullPath == node.FullPath)) {
                 var newLayer = new LayerItem {
-                    Name = node.Name,
+                    Name = Path.GetFileNameWithoutExtension(node.Name),
                     FullPath = node.FullPath,
                     IsVisible = true,
                     Opacity = 100,
