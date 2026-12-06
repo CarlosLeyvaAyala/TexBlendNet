@@ -1,14 +1,94 @@
 ﻿@inherits LayoutComponentBase
+@inject TexBlend.UI.Services.WindowService WindowService
 
-<MudThemeProvider Theme="@AppThemeProvider.GetTheme()" />
-<MudPopoverProvider/>
-<MudDialogProvider/>
-<MudSnackbarProvider/>
+<div class="custom-title-bar">
+    <div class="title-drag-region">
+        <span class="title-text">TexBlend.NET</span>
+    </div>
+    <div class="window-controls">
+        <button class="win-btn" @onclick="WindowService.Minimize">&#x2013;</button>
+        <button class="win-btn" @onclick="WindowService.ToggleMaximize">&#x25A2;</button>
+        <button class="win-btn close-btn" @onclick="WindowService.Close">&#x2715;</button>
+    </div>
+</div>
 
-<MudLayout>
-	@Body 
-</MudLayout>
+<div class="main-content-container">
+    @Body
+</div>
+
+<style>
+    .custom-title-bar {
+        height: 32px;
+        background-color: #2b2b2b;
+        color: #f0f0f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        font-size: 13px;
+        border-bottom: 1px solid #404040;
+        user-select: none;
+    }
+
+    .title-drag-region {
+        flex-grow: 1;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        padding-left: 12px;
+        /* Enables window dragging across the title bar */
+        -webkit-app-region: drag;
+    }
+
+    .window-controls {
+        display: flex;
+        height: 100%;
+        /* Disables drag region for buttons so they remain clickable */
+        -webkit-app-region: no-drag;
+    }
+
+    .win-btn {
+        background: transparent;
+        border: none;
+        color: #b0b0b0;
+        width: 46px;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 12px;
+    }
+
+        .win-btn:hover {
+            background-color: #404040;
+            color: #ffffff;
+        }
+
+    .close-btn:hover {
+        background-color: #e81123;
+        color: #ffffff;
+    }
+
+    .main-content-container {
+        height: calc(100vh - 32px);
+        overflow-y: auto;
+    }
+</style>
 
 @code {
-
+    private readonly MudTheme _photoshopTheme = new() {
+        PaletteDark = new PaletteDark() {
+            Primary = "#3a96dd",          // Photoshop signature highlight blue
+            Background = "#282828",       // Main application canvas background
+            AppbarBackground = "#333333", // Top header bar background
+            DrawerBackground = "#2b2b2b", // Sidebar and TreeView background
+            Surface = "#333333",          // Cards, panels, and dropdown containers
+            TextPrimary = "#f0f0f0",      // Primary high-contrast text
+            TextSecondary = "#a0a0a0",    // Muted secondary text
+            ActionDefault = "#b0b0b0",    // Icon buttons and unselected controls
+            LinesDefault = "#404040",     // Borders and dividers
+            TableLines = "#404040"
+        }
+    };
 }
