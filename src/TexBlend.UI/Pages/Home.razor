@@ -7,43 +7,36 @@
         <!-- LEFT PANEL: File Tree / Texture Navigator -->
         <MudItem xs="3" Class="h-100">
             <MudPaper Elevation="2" Class="pa-3 h-100 d-flex flex-column" Style="background-color: #333333; color: #f0f0f0; border: 1px solid #404040; box-sizing: border-box;">
-                <div class="d-flex justify-between align-center mb-2">
+                <div class="mb-2">
                     <MudText Typo="Typo.subtitle2" Color="Color.Inherit">Texture Directory</MudText>
-                    <MudButton Variant="Variant.Outlined" Size="Size.Small" Color="Color.Primary" OnClick="OpenDirectoryPicker">
-                        Browse...
-                    </MudButton>
                 </div>
                 <MudDivider Class="mb-2" />
                 
-                <div class="flex-grow-1 overflow-y-auto">
+                <div class="flex-grow-1 overflow-y-auto d-flex flex-column align-center justify-center text-center">
                     @if (rootNode != null) {
                         <MudText Typo="Typo.body2" Style="color: #a0a0a0;">@rootNode.Name</MudText>
                     }
                     else {
-                        <MudText Typo="Typo.caption" Style="color: #808080;">No directory loaded. Select a Skyrim Data/Textures folder.</MudText>
+                        <MudText Typo="Typo.caption" Class="mb-3" Style="color: #808080;">No directory loaded. Select a Skyrim Data/Textures folder.</MudText>
+                        <MudButton Variant="Variant.Outlined" Size="Size.Small" Color="Color.Primary" OnClick="OpenDirectoryPicker">
+                            Browse...
+                        </MudButton>
                     }
                 </div>
             </MudPaper>
         </MudItem>
 
-        <!-- CENTER PANEL: Texture Preview Canvas -->
+        <!-- CENTER PANEL: Empty Canvas Workspace -->
         <MudItem xs="6" Class="h-100">
-            <MudPaper Elevation="2" Class="pa-3 h-100 d-flex flex-column align-center justify-center" Style="background-color: #1e1e1e; color: #f0f0f0; border: 1px solid #404040; box-sizing: border-box;">
-                <div class="preview-canvas-box d-flex align-center justify-center">
-                    <MudIcon Icon="@Icons.Material.Filled.Image" Size="Size.Large" Style="font-size: 64px; color: #505050;" />
-                    <MudText Typo="Typo.body2" Class="mt-2" Style="color: #808080;">300x300 Texture Preview</MudText>
-                </div>
-                <div class="d-flex gap-2 mt-4">
-                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small">Export BC7 .dds</MudButton>
-                    <MudButton Variant="Variant.Outlined" Size="Size.Small" Style="color: #f0f0f0; border-color: #505050;">Reload Mipmaps</MudButton>
-                </div>
+            <MudPaper Elevation="2" Class="pa-3 h-100" Style="background-color: #1e1e1e; border: 1px solid #404040; box-sizing: border-box;">
+                <!-- Empty canvas area -->
             </MudPaper>
         </MudItem>
 
         <!-- RIGHT PANEL: Layer Stack & Blend Controls -->
         <MudItem xs="3" Class="h-100">
             <MudPaper Elevation="2" Class="pa-3 h-100 d-flex flex-column" Style="background-color: #333333; color: #f0f0f0; border: 1px solid #404040; box-sizing: border-box;">
-                <MudText Typo="Typo.subtitle2" Class="mb-2">Layer Stack</MudText>
+                <MudText Typo="Typo.subtitle2" Class="mb-2">Layers</MudText>
                 <MudDivider Class="mb-3" />
 
                 <!-- Layer Item Card -->
@@ -67,7 +60,6 @@
 
             </MudPaper>
         </MudItem>
-
     </MudGrid>
 </div>
 
