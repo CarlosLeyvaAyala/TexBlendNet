@@ -1,1 +1,1 @@
-# TexBlendNet
+# TexBlend.NET

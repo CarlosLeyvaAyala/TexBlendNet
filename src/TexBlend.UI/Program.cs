@@ -23,7 +23,7 @@ public class Program {
             .SetDevToolsEnabled(false)
             .SetLogVerbosity(0)
             .SetIconFile("favicon.ico")
-            .SetTitle("Texblend.NET")
+            .SetTitle("TexBlend.NET")
             .SetMaximized(true);
 
         AppDomain.CurrentDomain.UnhandledException += (sender, error) => {
