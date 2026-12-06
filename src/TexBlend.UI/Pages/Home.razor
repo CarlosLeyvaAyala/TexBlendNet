@@ -73,40 +73,93 @@
                     <MudText Typo="Typo.subtitle2" Style="color: #e0e0e0; font-weight: 400; font-size: 13px;">Layers (@_layers.Count)</MudText>
                 </div>
 
-                <div style="flex: 1; overflow-y: auto; padding: 12px;">
+                <!-- Layer Stack List -->
+                <div style="flex: 1; overflow-y: auto; padding: 8px;">
                     @if (_layers.Count == 0) {
-                        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-align: center; color: #808080;">
+                        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-align: center; color: #808080; padding: 12px;">
                             <MudText Typo="Typo.caption">Double-click any file in the library to add it as a layer.</MudText>
                         </div>
                     }
                     else {
                         @foreach (var layer in _layers) {
-                            <MudCard Elevation="1" Class="pa-2 mb-2" Style="background-color: #2b2b2b; border: 1px solid #404040;">
-                                <div class="d-flex justify-between align-center">
-                                    <MudText Typo="Typo.body2" Style="font-size: 12px; word-break: break-all;">@layer.Name</MudText>
-                                    <div class="d-flex align-center">
-                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Style="color: #a0a0a0; padding: 2px;" OnClick="() => _layers.Remove(layer)" />
-                                        <MudCheckBox T="bool" @bind-Value="layer.IsVisible" Dense="true" Color="Color.Primary" />
+                            bool isSelected = layer == _selectedLayer;
+                            <div @onclick="() => SelectLayer(layer)"
+                                 style="@($"background-color: {(isSelected ? "#3a3a3a" : "#2b2b2b")}; border: 1px solid {(isSelected ? "#505050" : "#404040")}; border-radius: 4px; padding: 6px 8px; margin-bottom: 4px; cursor: pointer;")">
+                                <div class="d-flex align-center" style="gap: 8px; width: 100%;">
+                                    <!-- 1. Visibility Eye Icon -->
+                                    <MudIconButton Icon="@(layer.IsVisible ? Icons.Material.Filled.Visibility : Icons.Material.Filled.VisibilityOff)"
+                                                   Size="Size.Small"
+                                                   Style="@($"color: {(layer.IsVisible ? "#e0e0e0" : "#606060")}; padding: 2px;")"
+                                                   OnClick="() => ToggleVisibility(layer)"
+                                                   OnClick:stopPropagation="true" />
+
+                                    <!-- 2. Vertical Line Separator -->
+                                    <div style="width: 1px; height: 20px; background-color: #454545; flex-shrink: 0;"></div>
+
+                                    <!-- 3. Layer Preview Thumbnail Placeholder -->
+                                    <div style="width: 28px; height: 28px; background-color: #1e1e1e; border: 1px solid #404040; border-radius: 2px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                        <MudIcon Icon="@Icons.Material.Filled.Image" Size="Size.Small" Style="color: #555555; font-size: 14px;" />
+                                    </div>
+
+                                    <!-- 4. Layer Name (Editable on Double-Click) -->
+                                    <div style="flex: 1; overflow: hidden;" @ondblclick="() => StartEditing(layer)" @ondblclick:stopPropagation="true">
+                                        @if (_editingLayer == layer) {
+                                            <MudTextField @bind-Value="layer.Name"
+                                                          Variant="Variant.Outlined"
+                                                          Margin="Margin.Dense"
+                                                          AutoFocus="true"
+                                                          BlurOnEscape="true"
+                                                          OnBlur="StopEditing"
+                                                          Style="font-size: 12px; color: #f0f0f0;" />
+                                        }
+                                        else {
+                                            <MudText Typo="Typo.body2" Style="font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #f0f0f0;">
+                                                @layer.Name
+                                            </MudText>
+                                        }
                                     </div>
                                 </div>
-                                <div class="mt-2">
-                                    <MudText Typo="Typo.caption" Style="color: #a0a0a0;">Opacity: @layer.Opacity%</MudText>
-                                    <MudSlider T="double" @bind-Value="layer.Opacity" Min="0" Max="100" Step="1" Color="Color.Primary" />
-                                </div>
-                                <div class="mt-1">
-                                    <MudSelect T="string" Label="Blend Mode" Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="layer.BlendMode">
-                                        <MudSelectItem Value="@("Normal")">Normal</MudSelectItem>
-                                        <MudSelectItem Value="@("Multiply")">Multiply</MudSelectItem>
-                                        <MudSelectItem Value="@("Overlay")">Overlay</MudSelectItem>
-                                    </MudSelect>
-                                </div>
-                            </MudCard>
+                            </div>
                         }
+                    }
+                </div>
+
+                <!-- Global Layer Controls Toolbar (Bottom) -->
+                <div style="background-color: #262626; border-top: 1px solid #181818; padding: 10px 12px;">
+                    @if (_selectedLayer != null) {
+                        <div class="d-flex justify-between align-center mb-2">
+                            <MudText Typo="Typo.caption" Style="color: #b0b0b0; font-weight: 500;">Active: @_selectedLayer.Name</MudText>
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                           Size="Size.Small"
+                                           Style="color: #e74c3c; padding: 2px;"
+                                           Title="Delete Layer"
+                                           OnClick="DeleteSelectedLayer" />
+                        </div>
+
+                        <div class="mb-2">
+                            <div class="d-flex justify-between align-center" style="margin-bottom: -4px;">
+                                <MudText Typo="Typo.caption" Style="color: #a0a0a0; font-size: 10px;">Opacity</MudText>
+                                <MudText Typo="Typo.caption" Style="color: #a0a0a0; font-size: 10px;">@(_selectedLayer.Opacity)%</MudText>
+                            </div>
+                            <MudSlider T="double" @bind-Value="_selectedLayer.Opacity" Min="0" Max="100" Step="1" Color="Color.Primary" Class="my-0" />
+                        </div>
+
+                        <div>
+                            <MudSelect T="string" Label="Blend Mode" Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_selectedLayer.BlendMode" Style="font-size: 12px;">
+                                <MudSelectItem Value="@("Normal")">Normal</MudSelectItem>
+                                <MudSelectItem Value="@("Multiply")">Multiply</MudSelectItem>
+                                <MudSelectItem Value="@("Overlay")">Overlay</MudSelectItem>
+                            </MudSelect>
+                        </div>
+                    }
+                    else {
+                        <div style="text-align: center; color: #707070; padding: 8px;">
+                            <MudText Typo="Typo.caption">Select a layer to adjust properties.</MudText>
+                        </div>
                     }
                 </div>
             </MudPaper>
         </MudItem>
-
     </MudGrid>
 </div>
 
@@ -125,7 +178,57 @@
 
     private FileNode? rootNode;
     private List<LayerItem> _layers = new();
+    private LayerItem? _selectedLayer;
+    private LayerItem? _editingLayer;
 
+    private void SelectLayer(LayerItem layer) {
+        _selectedLayer = layer;
+    }
+
+    private void ToggleVisibility(LayerItem layer) {
+        layer.IsVisible = !layer.IsVisible;
+    }
+
+    private void StartEditing(LayerItem layer) {
+        _editingLayer = layer;
+    }
+
+    private void StopEditing() {
+        _editingLayer = null;
+    }
+
+    private void DeleteSelectedLayer() {
+        if (_selectedLayer != null) {
+            int index = _layers.IndexOf(_selectedLayer);
+            _layers.Remove(_selectedLayer);
+            
+            // Reselect neighbor layer if available
+            if (_layers.Count > 0) {
+                _selectedLayer = _layers[Math.Max(0, index - 1)];
+            }
+            else {
+                _selectedLayer = null;
+            }
+            StateHasChanged();
+        }
+    }
+
+    private void OnNodeDoubleClicked(FileNode node) {
+        if (node != null && !node.IsDirectory) {
+            if (!_layers.Any(l => l.FullPath == node.FullPath)) {
+                var newLayer = new LayerItem {
+                    Name = node.Name,
+                    FullPath = node.FullPath,
+                    IsVisible = true,
+                    Opacity = 100,
+                    BlendMode = "Normal"
+                };
+                _layers.Insert(0, newLayer); // Add new layers to the top like Photoshop
+                _selectedLayer = newLayer;   // Auto-select newly added layer
+                StateHasChanged();
+            }
+        }
+    }
     private void OpenDirectoryPicker() {
         var mainWindow = PhotinoBlazor.MainWindow;
         if (mainWindow != null) {
@@ -141,22 +244,6 @@
                     System.Diagnostics.Debug.WriteLine($"Error scanning directory: {ex.Message}");
                 }
 
-                StateHasChanged();
-            }
-        }
-    }
-
-    private void OnNodeDoubleClicked(FileNode node) {
-        if (node != null && !node.IsDirectory) {
-            // Prevent duplicate entries for the same file path
-            if (!_layers.Any(l => l.FullPath == node.FullPath)) {
-                _layers.Add(new LayerItem {
-                    Name = node.Name,
-                    FullPath = node.FullPath,
-                    IsVisible = true,
-                    Opacity = 100,
-                    BlendMode = "Normal"
-                });
                 StateHasChanged();
             }
         }
