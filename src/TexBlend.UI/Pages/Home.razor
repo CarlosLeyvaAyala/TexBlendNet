@@ -83,8 +83,14 @@
                     else {
                         @foreach (var layer in _layers) {
                             bool isSelected = layer == _selectedLayer;
-                            <div @onclick="() => SelectLayer(layer)"
-                                 style="@($"background-color: {(isSelected ? "#3a3a3a" : "#2b2b2b")}; border: 1px solid {(isSelected ? "#505050" : "#404040")}; border-radius: 4px; padding: 6px 8px; margin-bottom: 4px; cursor: pointer;")">
+                            bool isDragging = layer == _draggedLayer;
+                            <div draggable="true"
+                                 @ondragstart="() => _draggedLayer = layer"
+                                 @ondragover:preventDefault="true"
+                                 @ondragover="() => { }"
+                                 @ondrop="() => OnDropLayer(layer)"
+                                 @onclick="() => SelectLayer(layer)"
+                                 style="@($"background-color: {(isSelected ? "#3a3a3a" : "#2b2b2b")}; border: 1px solid {(isSelected ? "#505050" : "#404040")}; border-radius: 4px; padding: 6px 8px; margin-bottom: 4px; cursor: grab; opacity: {(isDragging ? "0.4" : "1.0")};")">
                                 <div class="d-flex align-center" style="gap: 8px; width: 100%;">
                                     <!-- 1. Visibility Eye Icon -->
                                     <MudIconButton Icon="@(layer.IsVisible ? Icons.Material.Filled.Visibility : Icons.Material.Filled.VisibilityOff)"
@@ -180,6 +186,7 @@
     private List<LayerItem> _layers = new();
     private LayerItem? _selectedLayer;
     private LayerItem? _editingLayer;
+    private LayerItem? _draggedLayer; // Track the layer currently being dragged
 
     private void SelectLayer(LayerItem layer) {
         _selectedLayer = layer;
@@ -195,6 +202,19 @@
 
     private void StopEditing() {
         _editingLayer = null;
+    }
+
+    private void OnDropLayer(LayerItem targetLayer) {
+        if (_draggedLayer != null && _draggedLayer != targetLayer) {
+            int oldIndex = _layers.IndexOf(_draggedLayer);
+            int newIndex = _layers.IndexOf(targetLayer);
+
+            _layers.RemoveAt(oldIndex);
+            _layers.Insert(newIndex, _draggedLayer);
+
+            _draggedLayer = null;
+            StateHasChanged();
+        }
     }
 
     private void DeleteSelectedLayer() {
