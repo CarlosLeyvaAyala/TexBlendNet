@@ -1,6 +1,11 @@
 ﻿@inherits LayoutComponentBase
 @inject TexBlend.UI.Services.WindowService WindowService
 
+<MudThemeProvider Theme="_photoshopTheme" IsDarkMode="true" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
 <div class="custom-title-bar">
     <div class="title-drag-region">
         <span class="title-text">TexBlend.NET</span>
@@ -92,7 +97,7 @@
         background-color: #282828;
         overflow: hidden;
         box-sizing: border-box;
-        padding: 0; /* Removes top padding, keeps sides and bottom */
+        padding: 0;
     }
 
     .h-100 {
