@@ -73,7 +73,42 @@
                     <MudText Typo="Typo.subtitle2" Style="color: #e0e0e0; font-weight: 400; font-size: 13px;">Layers (@_layers.Count)</MudText>
                 </div>
 
-                <!-- Layer Stack List -->
+                <!-- Global Layer Controls Toolbar (Top) -->
+                <div style="background-color: #262626; border-bottom: 1px solid #181818; padding: 10px 12px;">
+                    @if (_selectedLayer != null) {
+                        <div class="d-flex justify-between align-center mb-2">
+                            <MudText Typo="Typo.caption" Style="color: #b0b0b0; font-weight: 500;">Active: @_selectedLayer.Name</MudText>
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                           Size="Size.Small"
+                                           Style="color: #e74c3c; padding: 2px;"
+                                           Title="Delete Layer"
+                                           OnClick="DeleteSelectedLayer" />
+                        </div>
+
+                        <div class="mb-2">
+                            <div class="d-flex justify-between align-center" style="margin-bottom: -4px;">
+                                <MudText Typo="Typo.caption" Style="color: #a0a0a0; font-size: 10px;">Opacity</MudText>
+                                <MudText Typo="Typo.caption" Style="color: #a0a0a0; font-size: 10px;">@(_selectedLayer.Opacity)%</MudText>
+                            </div>
+                            <MudSlider T="double" @bind-Value="_selectedLayer.Opacity" Min="0" Max="100" Step="1" Color="Color.Primary" Class="my-0" />
+                        </div>
+
+                        <div>
+                            <MudSelect T="string" Label="Blend Mode" Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_selectedLayer.BlendMode" Style="font-size: 12px;">
+                                <MudSelectItem Value="@("Normal")">Normal</MudSelectItem>
+                                <MudSelectItem Value="@("Multiply")">Multiply</MudSelectItem>
+                                <MudSelectItem Value="@("Overlay")">Overlay</MudSelectItem>
+                            </MudSelect>
+                        </div>
+                    }
+                    else {
+                        <div style="text-align: center; color: #707070; padding: 4px;">
+                            <MudText Typo="Typo.caption">Select a layer to adjust properties.</MudText>
+                        </div>
+                    }
+                </div>
+
+                <!-- Layer Stack List (Scrollable Area below toolbar) -->
                 <div style="flex: 1; overflow-y: auto; padding: 8px;">
                     @if (_layers.Count == 0) {
                         <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-align: center; color: #808080; padding: 12px;">
@@ -127,41 +162,6 @@
                                 </div>
                             </div>
                         }
-                    }
-                </div>
-
-                <!-- Global Layer Controls Toolbar (Bottom) -->
-                <div style="background-color: #262626; border-top: 1px solid #181818; padding: 10px 12px;">
-                    @if (_selectedLayer != null) {
-                        <div class="d-flex justify-between align-center mb-2">
-                            <MudText Typo="Typo.caption" Style="color: #b0b0b0; font-weight: 500;">Active: @_selectedLayer.Name</MudText>
-                            <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                                           Size="Size.Small"
-                                           Style="color: #e74c3c; padding: 2px;"
-                                           Title="Delete Layer"
-                                           OnClick="DeleteSelectedLayer" />
-                        </div>
-
-                        <div class="mb-2">
-                            <div class="d-flex justify-between align-center" style="margin-bottom: -4px;">
-                                <MudText Typo="Typo.caption" Style="color: #a0a0a0; font-size: 10px;">Opacity</MudText>
-                                <MudText Typo="Typo.caption" Style="color: #a0a0a0; font-size: 10px;">@(_selectedLayer.Opacity)%</MudText>
-                            </div>
-                            <MudSlider T="double" @bind-Value="_selectedLayer.Opacity" Min="0" Max="100" Step="1" Color="Color.Primary" Class="my-0" />
-                        </div>
-
-                        <div>
-                            <MudSelect T="string" Label="Blend Mode" Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_selectedLayer.BlendMode" Style="font-size: 12px;">
-                                <MudSelectItem Value="@("Normal")">Normal</MudSelectItem>
-                                <MudSelectItem Value="@("Multiply")">Multiply</MudSelectItem>
-                                <MudSelectItem Value="@("Overlay")">Overlay</MudSelectItem>
-                            </MudSelect>
-                        </div>
-                    }
-                    else {
-                        <div style="text-align: center; color: #707070; padding: 8px;">
-                            <MudText Typo="Typo.caption">Select a layer to adjust properties.</MudText>
-                        </div>
                     }
                 </div>
             </MudPaper>
